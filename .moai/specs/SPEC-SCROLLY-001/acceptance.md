@@ -1,7 +1,7 @@
 # 인수 기준: 포트폴리오 통합 스크롤텔링 페이지
 <!-- @ACCEPTANCE:SCROLLY-001 -->
 
-**관련 SPEC**: @SPEC:SCROLLY-001 v0.0.2
+**관련 SPEC**: @SPEC:SCROLLY-001 v0.0.3
 **작성일**: 2025-11-04
 **업데이트**: 2025-11-04
 **작성자**: spec-builder
@@ -10,9 +10,15 @@
 
 ## 개요
 
-이 문서는 **@SPEC:SCROLLY-001 v0.0.2 (포트폴리오 통합 스크롤텔링 페이지 구현)**의 인수 기준(Acceptance Criteria)을 정의합니다. 모든 기준은 **Given-When-Then** 형식의 BDD(Behavior-Driven Development) 시나리오로 작성됩니다.
+이 문서는 **@SPEC:SCROLLY-001 v0.0.3 (포트폴리오 통합 스크롤텔링 페이지 구현)**의 인수 기준(Acceptance Criteria)을 정의합니다. 모든 기준은 **Given-When-Then** 형식의 BDD(Behavior-Driven Development) 시나리오로 작성됩니다.
 
-**v0.0.2 업데이트 반영사항**:
+**v0.0.3 업데이트 반영사항**:
+- GitHub Pages 배포 검증 시나리오 추가 (시나리오 13)
+- 수동 배포 검증 시나리오 추가 (시나리오 14)
+- HashRouter 라우팅 검증 추가
+- SEO 메타 태그 검증 추가
+
+**v0.0.2 주요 변경사항**:
 - 오각형 스킬 차트 렌더링 및 애니메이션 검증 시나리오 추가
 - About Me 섹션 (3가지 핵심 가치) 검증 시나리오 추가
 - 픽셀트라이브 경력 데이터 검증 시나리오 추가
@@ -893,6 +899,149 @@ describe('에러 처리', () => {
 
 ---
 
+### 시나리오 13: GitHub Pages 배포 검증
+
+#### Given
+개발자가 main 브랜치에 코드를 push함
+
+#### When
+GitHub Actions 워크플로우가 자동으로 실행됨
+
+#### Then
+1. **빌드 성공**
+   - GitHub Actions 워크플로우 상태: ✅ Success
+   - 빌드 시간: < 5분
+   - 빌드 결과물: /build 폴더 생성
+
+2. **배포 성공**
+   - gh-pages 브랜치에 배포됨
+   - GitHub Pages 상태: Active
+   - URL: `https://<username>.github.io/portfolio` 접속 가능
+
+3. **페이지 로드 검증**
+   - 초기 로딩 시간: < 3초
+   - Hero 섹션이 표시됨
+   - HTTPS 적용됨 (🔒 표시)
+
+4. **HashRouter 라우팅 검증**
+   - 기본 URL: `/#/` (루트)
+   - About Me 섹션 스크롤 시 URL 변경 없음 (단일 페이지)
+   - 브라우저 뒤로가기/앞으로가기 정상 작동
+
+5. **SEO 메타 태그 검증**
+   - `<title>` 태그: "정영훈 | 시스템 기획자 포트폴리오"
+   - `<meta name="description">` 태그 존재
+   - Open Graph 태그 존재 (og:title, og:description, og:image)
+
+#### 검증 도구
+- GitHub Actions: 워크플로우 상태 확인
+- Browser DevTools: Network 탭 (로딩 시간), Elements 탭 (메타 태그)
+- Lighthouse: 성능/SEO 점수 (목표: 90+)
+- Facebook Debugger: Open Graph 태그 검증
+
+**검증 방법**:
+```javascript
+// Vitest 테스트 코드
+describe('GitHub Pages 배포', () => {
+  it('배포된 페이지가 로드된다', async () => {
+    const response = await fetch('https://<username>.github.io/portfolio');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/html');
+  });
+
+  it('HTTPS가 적용되어 있다', async () => {
+    const response = await fetch('https://<username>.github.io/portfolio');
+    expect(response.url).toContain('https://');
+  });
+
+  it('SEO 메타 태그가 존재한다', async () => {
+    const response = await fetch('https://<username>.github.io/portfolio');
+    const html = await response.text();
+
+    expect(html).toContain('<title>정영훈 | 시스템 기획자 포트폴리오</title>');
+    expect(html).toContain('<meta name="description"');
+    expect(html).toContain('<meta property="og:title"');
+  });
+});
+```
+
+**수동 검증**:
+- GitHub Actions 탭에서 워크플로우 실행 확인
+- `https://<username>.github.io/portfolio` 브라우저 접속
+- Chrome DevTools → Elements 탭 → `<head>` 메타 태그 확인
+- Lighthouse 실행 (Performance, SEO 점수 확인)
+
+---
+
+### 시나리오 14: 수동 배포 검증 (npm run deploy)
+
+#### Given
+개발자가 로컬에서 수동 배포를 원함
+
+#### When
+터미널에서 `npm run deploy` 실행
+
+#### Then
+1. **빌드 실행**
+   - predeploy script 실행: `npm run build`
+   - /build 폴더 생성
+   - 빌드 완료 메시지 출력
+
+2. **gh-pages 배포**
+   - gh-pages 패키지가 build 폴더를 gh-pages 브랜치에 push
+   - 배포 완료 메시지: "Published"
+   - gh-pages 브랜치 생성 확인
+
+3. **배포 확인**
+   - 1-2분 후 `https://<username>.github.io/portfolio` 업데이트됨
+   - 새로운 변경사항이 반영됨
+   - 브라우저 캐시 무시 (Ctrl+Shift+R) 후 확인
+
+#### 검증 방법
+**수동 검증**:
+```bash
+# 1. 수동 배포 실행
+npm run deploy
+
+# 예상 출력:
+# > portfolio@0.1.0 predeploy
+# > npm run build
+#
+# Creating an optimized production build...
+# Compiled successfully.
+#
+# > portfolio@0.1.0 deploy
+# > gh-pages -d build
+#
+# Published
+
+# 2. gh-pages 브랜치 확인
+git branch -r | grep gh-pages
+# 예상 출력: origin/gh-pages
+
+# 3. 브라우저에서 확인
+# https://<username>.github.io/portfolio 접속
+```
+
+**테스트 코드**:
+```javascript
+// tests/deployment/deploy.test.js
+describe('수동 배포 (npm run deploy)', () => {
+  it('package.json에 배포 스크립트가 존재한다', () => {
+    const packageJson = require('../../package.json');
+    expect(packageJson.scripts.predeploy).toBe('npm run build');
+    expect(packageJson.scripts.deploy).toBe('gh-pages -d build');
+  });
+
+  it('homepage 필드가 설정되어 있다', () => {
+    const packageJson = require('../../package.json');
+    expect(packageJson.homepage).toContain('github.io/portfolio');
+  });
+});
+```
+
+---
+
 ## 품질 게이트 (Quality Gates)
 
 ### Gate 1: 단위 테스트 통과
@@ -945,10 +1094,23 @@ describe('에러 처리', () => {
 ### 배포 준비 조건
 - [ ] 프로덕션 빌드 정상 완료 (`npm run build`)
 - [ ] 빌드 번들 크기 500KB 이하 (gzip)
-- [ ] Docker 이미지 빌드 성공
-- [ ] Synology NAS 배포 테스트 완료
-- [ ] HTTPS 설정 완료 (Let's Encrypt)
-- [ ] SEO 메타태그 설정 완료
+- [ ] **GitHub Pages 배포 설정 완료**
+  - [ ] gh-pages 패키지 설치
+  - [ ] package.json 배포 스크립트 추가
+  - [ ] homepage 필드 설정
+- [ ] **HashRouter 설정 완료**
+  - [ ] React Router HashRouter 적용
+  - [ ] 라우팅 테스트 통과
+- [ ] **GitHub Actions CI/CD 워크플로우 작성**
+  - [ ] `.github/workflows/deploy.yml` 파일 생성
+  - [ ] 워크플로우 테스트 성공
+- [ ] **SEO 최적화 완료**
+  - [ ] react-helmet-async 설치 및 적용
+  - [ ] public/index.html 메타 태그 추가
+  - [ ] Open Graph 태그 설정
+- [ ] **HTTPS 자동 적용** (GitHub Pages 기본)
+- [ ] **수동 배포 테스트** (`npm run deploy`) 성공
+- [ ] **자동 배포 테스트** (main 브랜치 push) 성공
 - [ ] Google Analytics 연동 (선택사항)
 
 ---
@@ -958,15 +1120,20 @@ describe('에러 처리', () => {
 ### 기능 검증
 - [ ] 시나리오 1: 초기 페이지 로드 및 Hero 섹션 표시
 - [ ] 시나리오 2: 스크롤에 따른 섹션 전환 및 애니메이션 트리거
-- [ ] 시나리오 3: Impact Showcase 카드 호버 인터랙션
+- [ ] 시나리오 2-1: About Me 섹션 3가지 핵심 가치 표시
+- [ ] 시나리오 2-2: Skills 섹션 오각형 차트 렌더링
+- [ ] 시나리오 3: Impact Showcase 3개 프로젝트 표시
+- [ ] 시나리오 3-1: Impact Showcase 카드 호버 인터랙션
 - [ ] 시나리오 4: Skills 섹션 Sticky Header 작동
-- [ ] 시나리오 5: Career Timeline 수평 스크롤 작동 (데스크톱)
+- [ ] 시나리오 5: Career Timeline 6개 회사 표시 및 수평 스크롤 (데스크톱)
 - [ ] 시나리오 6: Career Timeline 모바일 터치 드래그 (모바일)
 - [ ] 시나리오 7: About Me 섹션 Contact CTA 버튼 작동
 - [ ] 시나리오 8: 성능 요구사항 충족 (Lighthouse 검증)
 - [ ] 시나리오 9: 접근성 요구사항 충족 (WCAG 2.1 AA)
 - [ ] 시나리오 10: 모바일 반응형 디자인 작동
 - [ ] 시나리오 11: 에러 처리 및 Fallback UI
+- [ ] **시나리오 13: GitHub Pages 배포 검증**
+- [ ] **시나리오 14: 수동 배포 검증 (npm run deploy)**
 
 ### 품질 게이트
 - [ ] Gate 1: 단위 테스트 통과
@@ -1019,6 +1186,6 @@ npx webpack-bundle-analyzer build/static/js/*.js
 
 ---
 
-**문서 상태**: ✅ Draft v0.0.2 완료
-**관련 문서**: @SPEC:SCROLLY-001 v0.0.2, plan.md v0.0.2
+**문서 상태**: ✅ Draft v0.0.3 완료
+**관련 문서**: @SPEC:SCROLLY-001 v0.0.3, plan.md v0.0.3
 **검토 필요**: 프로젝트 오너 (Gomeng)

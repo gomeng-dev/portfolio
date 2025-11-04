@@ -7,7 +7,7 @@
 
 ```yaml
 id: SCROLLY-001
-version: 0.0.2
+version: 0.0.3
 status: draft
 priority: high
 created_at: 2025-11-04
@@ -29,6 +29,15 @@ related_specs: []
 ---
 
 ## HISTORY
+
+### v0.0.3 (2025-11-04)
+- **CHANGED**: 배포 플랫폼을 Synology NAS에서 GitHub Pages로 변경
+- **ADDED**: React Router HashRouter 전략 적용 (URL: /#/)
+- **ADDED**: GitHub Actions CI/CD 워크플로우 자동 배포
+- **ADDED**: gh-pages 패키지를 통한 수동 배포 지원
+- **ENVIRONMENT**: GitHub Pages (정적 사이트 호스팅)
+- **DOMAIN**: `<username>.github.io/portfolio`
+- **AUTHOR**: @Goos
 
 ### v0.0.2 (2025-11-04)
 - **오각형 그래프 (Pentagon Skills Chart) 추가** (spec-builder)
@@ -89,17 +98,30 @@ Initial SPEC for Portfolio Scrollytelling Page implementation. Defines a reverse
 
 ## Environment (환경)
 
-### 기술 스택
-- **프레임워크**: React 17+ (기존 프로젝트 기반)
-- **UI 라이브러리**: React Bootstrap (기존 활용 중)
+### 개발 환경
+- **프레임워크**: React 18.3+ (SPA)
+- **UI 라이브러리**: React Bootstrap 2.10+
 - **애니메이션**:
-  - Framer Motion 11.0+ (스크롤 애니메이션, 패럴랙스)
-  - GSAP ScrollTrigger 3.12+ (고급 스크롤 제어)
+  - Framer Motion 11.0.5 (스크롤 애니메이션, 패럴랙스)
+  - GSAP ScrollTrigger 3.12.5 (고급 스크롤 제어)
   - react-scroll-parallax 3.4+ (패럴랙스 효과)
 - **차트 라이브러리**: Recharts 2.12+ (오각형 스킬 차트)
 - **파티클 애니메이션**: react-tsparticles (기존 Particle.js 활용)
 - **아이콘**: react-icons (기존 프로젝트 사용 중)
 - **Lazy Loading**: react-lazy-load-image-component 1.6+
+
+### 배포 환경
+- **호스팅**: GitHub Pages (정적 사이트)
+- **도메인**: `<username>.github.io/portfolio` (기본 도메인)
+- **HTTPS**: 자동 제공 (GitHub Pages 기본)
+- **라우팅**: React Router HashRouter (/#/ 패턴)
+- **빌드**: npm run build → /build 폴더
+- **배포 브랜치**: gh-pages
+
+### CI/CD
+- **GitHub Actions**: main 브랜치 push 시 자동 배포
+- **수동 배포**: `npm run deploy` (gh-pages 패키지)
+- **빌드 시간**: < 5분
 
 ### 기존 코드 구조 (Portfolio-Old 분석)
 - **Home.js**: 인사말 → 타이핑 애니메이션 → Home2 컴포넌트
@@ -133,6 +155,13 @@ Initial SPEC for Portfolio Scrollytelling Page implementation. Defines a reverse
 3. **사용자는 애니메이션에 민감하다**
    - 과도한 애니메이션은 오히려 이탈률 증가
    - `prefers-reduced-motion` 사용자 고려 필요
+
+### 배포 가정
+1. **정적 사이트 호스팅**: GitHub Pages (SSR 불가, CSR only)
+2. **HashRouter 사용**: URL에 # 포함 (예: /#/about)
+3. **HTTPS 기본 제공**: GitHub Pages 자동 SSL
+4. **SEO 제한**: CSR + HashRouter로 인한 SEO 제약 (react-helmet으로 최소화)
+5. **Base URL**: `/portfolio` (리포지토리명)
 
 ### 콘텐츠 가정
 1. **기존 콘텐츠(Home, About, Career)를 재사용할 수 있다**
@@ -182,6 +211,34 @@ Initial SPEC for Portfolio Scrollytelling Page implementation. Defines a reverse
 **R-SCROLLY-006**: 시스템은 Skills 섹션에서 5가지 핵심 역량을 오각형 그래프로 시각화해야 한다.
 - Recharts Radar Chart 사용
 - 5개 축: 기획력(10/10), 커뮤니케이션(9/10), 프로그래밍(6/10), 자동화(10/10), 팀운영(8/10)
+
+### Deployment Requirements (배포 요구사항)
+
+**R-SCROLLY-007**: 시스템은 GitHub Pages에 React SPA로 배포되어야 한다.
+- 정적 사이트 호스팅
+- HTTPS 자동 제공
+
+**R-SCROLLY-008**: 시스템은 HashRouter를 사용하여 라우팅을 처리해야 한다.
+- URL 형식: `/#/` (예: `/#/about`)
+- 새로고침 시에도 라우팅 유지
+
+**R-SCROLLY-009** (Event-driven): WHEN main 브랜치에 코드가 push되면, 시스템은 GitHub Actions를 통해 자동으로 빌드 및 배포되어야 한다.
+- 워크플로우 파일: `.github/workflows/deploy.yml`
+- Node.js 18 환경
+- npm ci → npm run build → gh-pages 배포
+
+**R-SCROLLY-010** (State-driven): WHILE 배포가 진행 중일 때, 시스템은 GitHub Actions 워크플로우 상태를 표시해야 한다.
+- Actions 탭에서 진행 상황 확인 가능
+- 성공/실패 상태 명확히 표시
+
+**R-SCROLLY-011** (Optional): WHERE 수동 배포가 필요한 경우, 시스템은 `npm run deploy` 명령으로 배포할 수 있다.
+- gh-pages 패키지 사용
+- predeploy 스크립트 자동 실행
+
+**R-SCROLLY-012** (Unwanted Behaviors): IF 빌드가 실패하면, 시스템은 배포를 중단하고 에러 로그를 표시해야 한다.
+- GitHub Actions 워크플로우 실패
+- 에러 메시지 명확히 표시
+- 이전 배포 버전 유지
 
 ### Event-driven Requirements (이벤트 기반)
 
@@ -788,22 +845,39 @@ const prefersReducedMotion = useReducedMotion();
 
 ## SUMMARY (English - for International Contributors)
 
-**Scrollytelling Portfolio Page Implementation (v0.0.2 Update)**
+**Scrollytelling Portfolio Page Implementation (v0.0.3 Update)**
 
-This SPEC defines a unified scrollytelling page that merges existing Home, About, and Career pages into a single interactive experience. Key updates in v0.0.2:
+This SPEC defines a unified scrollytelling page that merges existing Home, About, and Career pages into a single interactive experience.
 
+**Key updates in v0.0.3**:
+- **Deployment Platform Change**: Synology NAS → **GitHub Pages**
+- **Routing Strategy**: React Router **HashRouter** (/#/ URL pattern)
+- **CI/CD**: **GitHub Actions** auto-deployment on main branch push
+- **SEO Optimization**: react-helmet-async for meta tags (CSR + HashRouter SEO constraints mitigation)
+- **Deployment**: gh-pages package for manual deployment (`npm run deploy`)
+- **HTTPS**: Auto-enabled (GitHub Pages default)
+
+**Key updates in v0.0.2**:
 - **Pentagon Skills Chart**: 5 core competencies visualization using Recharts Radar Chart (Planning: 10/10, Communication: 9/10, Programming: 6/10, Automation: 10/10, Team Management: 8/10)
 - **Restructured Sections**: Hero → About Me → Skills → Impact Showcase → Career Timeline (based on ResumeTemplate.pdf)
 - **Pixeltribe Career Addition**: Latest work experience (2025.09-2025.11) added to Career Timeline (6 companies total)
 - **Enhanced Storytelling**: Updated Hero section positioning ("AI-powered system planner with launch & live operation experience"), expanded Impact Showcase to 3 projects (King God Castle, Zombie High School, Gardis Order)
 
 **Technical Stack**:
-- React 17 + React Bootstrap (existing)
-- Framer Motion 11.0+ (scroll animations, parallax)
-- GSAP ScrollTrigger 3.12+ (advanced scroll control)
-- **Recharts 2.12+ (pentagon chart visualization)**
+- React 18.3+ + React Bootstrap 2.10+ (SPA)
+- Framer Motion 11.0.5 (scroll animations, parallax)
+- GSAP ScrollTrigger 3.12.5 (advanced scroll control)
+- Recharts 2.12+ (pentagon chart visualization)
 - React-scroll-parallax 3.4+ (parallax effects)
 - React-lazy-load-image-component 1.6+ (image lazy loading)
+- react-helmet-async (SEO optimization)
+
+**Deployment**:
+- **Platform**: GitHub Pages (Static Site Hosting)
+- **Domain**: `<username>.github.io/portfolio` (default)
+- **Router**: HashRouter (/#/ pattern for GitHub Pages compatibility)
+- **CI/CD**: GitHub Actions (`.github/workflows/deploy.yml`)
+- **Manual Deploy**: `npm run deploy` (gh-pages package)
 
 **Reused Components**:
 Migrates content from Portfolio-Old (Particle.js, Type.js, AboutCard, Techstack, Toolstack, Career data)
@@ -812,6 +886,6 @@ Migrates content from Portfolio-Old (Particle.js, Type.js, AboutCard, Techstack,
 
 ---
 
-**문서 상태**: ✅ Draft v0.0.2
-**다음 단계**: plan.md 및 acceptance.md 작성, /alfred:2-run으로 구현 시작
+**문서 상태**: ✅ Draft v0.0.3
+**다음 단계**: /alfred:2-run SPEC-SCROLLY-001으로 구현 시작
 **승인 필요**: 프로젝트 오너 검토 후 확정

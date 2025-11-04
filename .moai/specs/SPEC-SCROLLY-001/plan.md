@@ -1,7 +1,7 @@
 # 구현 계획: 포트폴리오 통합 스크롤텔링 페이지
 <!-- @PLAN:SCROLLY-001 -->
 
-**관련 SPEC**: @SPEC:SCROLLY-001 v0.0.2
+**관련 SPEC**: @SPEC:SCROLLY-001 v0.0.3
 **작성일**: 2025-11-04
 **업데이트**: 2025-11-04
 **작성자**: spec-builder
@@ -10,9 +10,16 @@
 
 ## 개요
 
-이 문서는 **@SPEC:SCROLLY-001 v0.0.2 (포트폴리오 통합 스크롤텔링 페이지 구현)**의 실행 계획을 정의합니다. 기존 Portfolio-Old 코드를 기반으로 5개 섹션을 단계적으로 구현하며, TDD 방식을 따릅니다.
+이 문서는 **@SPEC:SCROLLY-001 v0.0.3 (포트폴리오 통합 스크롤텔링 페이지 구현)**의 실행 계획을 정의합니다. 기존 Portfolio-Old 코드를 기반으로 5개 섹션을 단계적으로 구현하며, TDD 방식을 따릅니다.
 
-**v0.0.2 업데이트 반영사항**:
+**v0.0.3 업데이트 반영사항**:
+- GitHub Pages 배포 전략으로 변경 (Synology NAS → GitHub Pages)
+- HashRouter 설정 및 구현 계획 추가
+- GitHub Actions CI/CD 워크플로우 추가
+- SEO 최적화 계획 추가 (react-helmet-async)
+- 배포 스크립트 및 package.json 설정 추가
+
+**v0.0.2 주요 변경사항**:
 - 오각형 스킬 차트 (Recharts) 구현 계획 추가
 - About Me 섹션 구현 계획 추가 (3가지 핵심 가치)
 - 픽셀트라이브 경력 데이터 추가 (Career Timeline 6개 회사로 확장)
@@ -782,6 +789,169 @@ describe('CareerTimeline', () => {
 ### Priority 3: 최적화 및 검증 (Optimization & Validation)
 **목표**: 성능 최적화, 접근성 검증, 최종 폴리싱
 
+#### 마일스톤 3-4: GitHub Pages 배포 설정
+
+**목표**: GitHub Pages 자동 배포 파이프라인 구축
+
+**작업 항목**:
+
+##### 1. gh-pages 패키지 설치
+```bash
+npm install --save-dev gh-pages
+# or
+yarn add -D gh-pages
+```
+
+##### 2. package.json 배포 스크립트 추가
+```json
+{
+  "homepage": "https://<username>.github.io/portfolio",
+  "scripts": {
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d build"
+  }
+}
+```
+
+##### 3. HashRouter 설정
+```jsx
+// src/App.jsx
+import { HashRouter } from 'react-router-dom';
+
+function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<ScrollytellingPage />} />
+        {/* 다른 라우트들 */}
+      </Routes>
+    </HashRouter>
+  );
+}
+```
+
+##### 4. GitHub Actions 워크플로우 작성
+**파일 위치**: `.github/workflows/deploy.yml`
+**트리거**: main 브랜치 push
+**작업 순서**:
+1. Node.js 18 설정
+2. npm install
+3. npm run build
+4. GitHub Pages 배포 (peaceiris/actions-gh-pages@v3)
+
+**워크플로우 예시**:
+```yaml
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          CI: false
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build
+```
+
+##### 5. SEO 최적화 (react-helmet-async)
+```bash
+npm install react-helmet-async
+```
+
+```jsx
+// src/ScrollytellingPage/index.jsx
+import { Helmet } from 'react-helmet-async';
+
+function ScrollytellingPage() {
+  return (
+    <>
+      <Helmet>
+        <title>정영훈 | 시스템 기획자 포트폴리오</title>
+        <meta name="description" content="출시 경험과 라이브 운영을 겸비한 AI 활용 시스템 기획자" />
+        <meta property="og:title" content="정영훈 | 시스템 기획자 포트폴리오" />
+        <meta property="og:description" content="9년차 시스템 기획자의 스크롤텔링 포트폴리오" />
+        <meta property="og:image" content="https://<username>.github.io/portfolio/og-image.png" />
+      </Helmet>
+      {/* 컴포넌트 내용 */}
+    </>
+  );
+}
+```
+
+##### 6. public/index.html 메타 태그 추가
+```html
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="출시 경험과 라이브 운영을 겸비한 AI 활용 시스템 기획자" />
+    <meta property="og:title" content="정영훈 | 시스템 기획자 포트폴리오" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://<username>.github.io/portfolio" />
+    <title>정영훈 | 포트폴리오</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
+```
+
+**검증 사항**:
+- [ ] `npm run deploy` 명령이 정상 작동하는가?
+- [ ] GitHub Actions 워크플로우가 자동으로 실행되는가?
+- [ ] `<username>.github.io/portfolio` 접속 시 페이지가 로드되는가?
+- [ ] HashRouter 라우팅이 정상 작동하는가? (예: `/#/about`)
+- [ ] HTTPS가 적용되었는가?
+- [ ] SEO 메타 태그가 올바르게 적용되었는가?
+
+**리스크 및 대응**:
+- **리스크 6**: GitHub Actions 빌드 실패
+  - **대응**: CI: false 환경변수로 warning을 error로 처리하지 않음
+  - **대응**: eslint 경고 수정 후 배포
+
+- **리스크 7**: HashRouter SEO 제약
+  - **대응**: react-helmet-async로 메타 태그 동적 주입
+  - **대응**: Open Graph 태그로 소셜 미디어 공유 최적화
+  - **대응**: Google Search Console 등록
+
+**완료 조건**:
+- [ ] gh-pages 패키지 설치 완료
+- [ ] package.json 배포 스크립트 추가
+- [ ] HashRouter 설정 완료
+- [ ] GitHub Actions 워크플로우 파일 작성
+- [ ] react-helmet-async 설치 및 적용
+- [ ] public/index.html 메타 태그 추가
+- [ ] 수동 배포 테스트 (`npm run deploy`) 성공
+- [ ] 자동 배포 테스트 (main 브랜치 push) 성공
+- [ ] 배포된 페이지 접속 및 동작 확인
+
+---
+
 #### 마일스톤 3-1: 성능 최적화
 - **작업**:
   - Code Splitting (React.lazy + Suspense 적용)
@@ -1207,5 +1377,5 @@ npx webpack-bundle-analyzer build/static/js/*.js
 
 ---
 
-**문서 상태**: ✅ Draft v0.0.2 완료
-**관련 문서**: @SPEC:SCROLLY-001 v0.0.2, acceptance.md (예정)
+**문서 상태**: ✅ Draft v0.0.3 완료
+**관련 문서**: @SPEC:SCROLLY-001 v0.0.3, acceptance.md v0.0.3
