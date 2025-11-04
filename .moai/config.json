@@ -2,19 +2,37 @@
   "project": {
     "name": "Portfolio",
     "mode": "personal",
-    "locale": "en",
-    "language": "generic",
+    "locale": "ko",
+    "language": "typescript",
     "language_detection": {
-      "detected_language": "generic",
-      "detection_method": "cli_default",
-      "confidence": null,
-      "markers": [],
-      "confirmed_by": null
+      "detected_language": "typescript",
+      "detection_method": "interview",
+      "confidence": "high",
+      "markers": ["vite", "react", "typescript"],
+      "confirmed_by": "project-manager"
     },
-    "optimized": false
+    "optimized": true
   },
   "language": {
-    "conversation_language": "en",
-    "conversation_language_name": "English"
+    "conversation_language": "ko",
+    "conversation_language_name": "한국어",
+    "agent_prompt_language": "localized"
+  },
+  "user": {
+    "nickname": "Gomeng",
+    "selected_at": "2025-11-04T13:30:00+09:00"
+  },
+  "announcements": {
+    "enabled": true,
+    "language": "ko",
+    "items": [
+      "🎩 SPEC-First: 구현 전에 항상 요구사항을 SPEC으로 정의하세요 (/alfred:1-plan)",
+      "✅ TRUST 5 Principles: Test First, Readable, Unified, Secured, Trackable",
+      "📝 TodoWrite Usage: 모든 작업을 추적하고 in_progress/completed 상태를 즉시 업데이트하세요",
+      "🌍 Language Boundary: conversation_language를 대화/문서에, 영어를 인프라에 사용하세요",
+      "🔗 @TAG Chain: SPEC→TEST→CODE→DOC 추적성을 유지하세요",
+      "⚡ Parallel Execution: 독립적인 작업은 동시에 실행할 수 있습니다 (Task tool 병렬 호출)",
+      "💡 Skills First: 도메인 특화 작업은 먼저 적절한 Skill을 확인하세요"
+    ]
   }
 }
