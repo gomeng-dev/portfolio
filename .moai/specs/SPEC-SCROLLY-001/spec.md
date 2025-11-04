@@ -7,8 +7,8 @@
 
 ```yaml
 id: SCROLLY-001
-version: 0.0.3
-status: draft
+version: 0.1.0
+status: completed
 priority: high
 created_at: 2025-11-04
 updated_at: 2025-11-04
@@ -886,6 +886,6 @@ Migrates content from Portfolio-Old (Particle.js, Type.js, AboutCard, Techstack,
 
 ---
 
-**문서 상태**: ✅ Draft v0.0.3
-**다음 단계**: /alfred:2-run SPEC-SCROLLY-001으로 구현 시작
-**승인 필요**: 프로젝트 오너 검토 후 확정
+**문서 상태**: ✅ Completed v0.1.0
+**다음 단계**: 운영 및 유지보수 단계
+**승인 상태**: ✅ 구현 완료 및 배포 완료
