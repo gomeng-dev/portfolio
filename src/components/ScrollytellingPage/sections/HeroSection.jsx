@@ -79,15 +79,15 @@ function HeroSection() {
         {/* 연락처 버튼 */}
         <motion.div className="contact-buttons-wrapper" variants={itemVariants}>
           <div className="contact-buttons" aria-label="연락처">
-            <a href="mailto:younghun@example.com" className="contact-btn email-btn" aria-label="이메일로 연락하기">
+            <a href="mailto:son2688s@naver.com" className="contact-btn email-btn" aria-label="이메일로 연락하기">
               <FaEnvelope className="btn-icon" aria-hidden="true" />
               <span>이메일</span>
             </a>
-            <a href="https://github.com/goos" className="contact-btn github-btn" aria-label="GitHub 프로필 방문" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/gomeng-dev" className="contact-btn github-btn" aria-label="GitHub 프로필 방문" target="_blank" rel="noopener noreferrer">
               <FaGithub className="btn-icon" aria-hidden="true" />
               <span>GitHub</span>
             </a>
-            <a href="https://linkedin.com/in/younghun" className="contact-btn linkedin-btn" aria-label="LinkedIn 프로필 방문" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.linkedin.com/in/son2688s/" className="contact-btn linkedin-btn" aria-label="LinkedIn 프로필 방문" target="_blank" rel="noopener noreferrer">
               <FaLinkedin className="btn-icon" aria-hidden="true" />
               <span>LinkedIn</span>
             </a>
