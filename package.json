@@ -2,7 +2,7 @@
   "name": "portfolio",
   "version": "0.1.0",
   "private": true,
-  "homepage": ".",
+  "homepage": "https://goos.github.io/portfolio",
   "dependencies": {
     "@react-pdf/renderer": "^3.4.4",
     "@testing-library/jest-dom": "^5.16.2",
@@ -26,7 +26,7 @@
     "react-parallax-tilt": "^1.7.42",
     "react-pdf": "^9.1.1",
     "react-router-dom": "^6.28.0",
-    "react-scripts": "5.0.0",
+    "react-scripts": "5.0.1",
     "react-scroll-parallax": "^3.4.5",
     "recharts": "^2.12.0",
     "tsparticles": "^3.8.0",
@@ -43,6 +43,22 @@
   },
   "devDependencies": {
     "gh-pages": "^6.1.0"
+  },
+  "overrides": {
+    "nth-check": "^2.1.1",
+    "postcss": "^8.4.31"
+  },
+  "jest": {
+    "testMatch": [
+      "<rootDir>/src/**/*.test.{js,jsx}",
+      "<rootDir>/tests/**/*.test.{js,jsx}"
+    ],
+    "moduleNameMapper": {
+      "\\.(css|less|scss|sass)$": "identity-obj-proxy"
+    },
+    "transformIgnorePatterns": [
+      "node_modules/(?!(gsap)/)"
+    ]
   },
   "eslintConfig": {
     "extends": [
