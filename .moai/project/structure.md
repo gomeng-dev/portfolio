@@ -18,7 +18,7 @@
 **아키텍처 타입:** Single Page Application (SPA)
 **프레임워크:** Vite + React
 **렌더링 전략:** Client-Side Rendering (CSR)
-**배포 전략:** Static Site (Docker Container on Synology NAS)
+**배포 전략:** Static Site (GitHub Pages)
 
 ```
 ┌─────────────────────────────────────────┐
@@ -30,12 +30,14 @@
 │  │  └─ (Future: Projects Detail)   │   │
 │  └─────────────────────────────────┘   │
 └─────────────────────────────────────────┘
-              ↓ HTTP(S)
+              ↓ HTTPS
 ┌─────────────────────────────────────────┐
-│    Synology NAS + Docker                │
+│       GitHub Pages                      │
 │  ┌─────────────────────────────────┐   │
-│  │   Nginx (Static Server)         │   │
+│  │   Static Hosting                │   │
 │  │   └─ /dist (Production Build)   │   │
+│  │   ✓ Free HTTPS (github.io)      │   │
+│  │   ✓ CDN (Global Distribution)   │   │
 │  └─────────────────────────────────┘   │
 └─────────────────────────────────────────┘
 ```
@@ -347,7 +349,7 @@ UI (Framer Motion Animation)
 
 ### 배포 아키텍처
 
-**배포 환경:** Synology NAS + Docker
+**배포 환경:** GitHub Pages
 
 **배포 전략:**
 
@@ -363,38 +365,48 @@ UI (Framer Motion Animation)
 └──────────────────────────────────┘
             ↓
 ┌──────────────────────────────────┐
-│  Docker Image Build              │
-│  Dockerfile: Nginx + /dist       │
+│  GitHub Actions (CI/CD)          │
+│  - Run tests                     │
+│  - Build project                 │
+│  - Deploy to gh-pages branch     │
 └──────────────────────────────────┘
             ↓
 ┌──────────────────────────────────┐
-│  Synology NAS (Docker Container) │
-│  Port: 80/443 (HTTPS)            │
+│  GitHub Pages                    │
+│  - username.github.io/repo       │
+│  - Free HTTPS                    │
+│  - Global CDN                    │
 └──────────────────────────────────┘
 ```
 
-**Dockerfile 예시 (기본 구조):**
+**GitHub Actions 워크플로우 예시:**
 
-```dockerfile
-# Build Stage
-FROM node:18 AS build
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-# Production Stage
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/nginx.conf
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+```yaml
+# .github/workflows/deploy.yml
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - run: npm ci
+      - run: npm run build
+      - uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
 ```
 
-**CI/CD 전략 (향후 고려):**
-- GitHub Actions: 커밋 시 자동 빌드 및 Docker 이미지 푸시
-- Webhook: Synology NAS에서 자동 pull 및 재시작
+**CI/CD 전략:**
+- GitHub Actions: main 브랜치 푸시 시 자동 빌드 및 배포
+- gh-pages 브랜치: 빌드 결과물 자동 배포
+- Custom Domain: 향후 도메인 연결 가능
 
 ---
 
@@ -445,6 +457,9 @@ CMD ["nginx", "-g", "daemon off;"]
 
 ```
 Portfolio/
+├─ .github/
+│  └─ workflows/
+│     └─ deploy.yml (GitHub Actions CI/CD)
 ├─ .moai/
 │  ├─ config.json
 │  ├─ project/
@@ -501,8 +516,6 @@ Portfolio/
 │     └─ experience.ts
 ├─ .env (환경 변수)
 ├─ .gitignore
-├─ Dockerfile
-├─ docker-compose.yml
 ├─ index.html (Vite Entry)
 ├─ package.json
 ├─ tsconfig.json
@@ -575,6 +588,12 @@ Portfolio/
 
 ### 변경 이력
 
+**v0.1.1 (2025-11-04)**
+- 배포 아키텍처 변경: Docker + Synology NAS → GitHub Pages
+  - GitHub Actions 워크플로우 예시 추가
+  - 배포 다이어그램 업데이트
+  - Docker 관련 내용 제거
+
 **v0.1.0 (2025-11-04)**
 - 초기 structure.md 문서 생성
 - SPA 아키텍처 설계 (Vite + React)
@@ -582,7 +601,7 @@ Portfolio/
 - 컴포넌트 아키텍처 수립
 - 라우팅, 상태 관리, 애니메이션 전략 작성
 - 반응형 디자인 및 웹 접근성 설계
-- 배포 아키텍처 (Docker + Synology NAS)
+- 초기 배포 아키텍처 (Docker + Synology NAS)
 - 성능 최적화 전략 및 디렉토리 구조 정의
 
 ---

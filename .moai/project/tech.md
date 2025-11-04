@@ -155,53 +155,63 @@ npm run dev
 # → http://localhost:5173
 ```
 
-**2. 프로덕션 환경 (Synology NAS + Docker)**
-
-**Docker 이미지 빌드:**
-```bash
-docker build -t portfolio:latest .
-docker run -p 80:80 portfolio:latest
-```
-
-**docker-compose.yml:**
-```yaml
-version: '3.8'
-services:
-  portfolio:
-    image: portfolio:latest
-    container_name: portfolio
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./certs:/etc/nginx/certs:ro
-    restart: unless-stopped
-```
+**2. 프로덕션 환경 (GitHub Pages)**
 
 **배포 프로세스:**
 1. 로컬에서 `npm run build` → `/dist` 생성
-2. Docker 이미지 빌드
-3. Synology NAS에 이미지 배포
-4. 컨테이너 실행 및 HTTPS 설정 (Let's Encrypt)
+2. GitHub에 코드 푸시 (main 브랜치)
+3. GitHub Actions 자동 실행:
+   - 의존성 설치 (`npm ci`)
+   - 프로덕션 빌드 (`npm run build`)
+   - gh-pages 브랜치에 배포
+4. GitHub Pages에서 자동 호스팅 (HTTPS 자동 적용)
 
-**CI/CD 파이프라인 (향후):**
+**CI/CD 파이프라인:**
 ```yaml
 # .github/workflows/deploy.yml
-name: Deploy to Synology NAS
+name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - run: npm ci
-      - run: npm run build
-      - run: docker build -t portfolio:${{ github.sha }} .
-      - run: docker push registry/portfolio:${{ github.sha }}
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          cname: portfolio.example.com  # 커스텀 도메인 (선택사항)
 ```
+
+**배포 설정:**
+- **Repository Settings**: Settings → Pages → Source: gh-pages 브랜치
+- **Base Path**: Vite 설정에서 `base: '/repository-name/'` (필요 시)
+- **Custom Domain**: CNAME 파일 추가 (선택사항)
 
 ---
 
@@ -390,8 +400,8 @@ jobs:
 
 **환경:**
 - **Node.js**: v18.0+ (LTS)
-- **Docker**: v24.0+
-- **Synology DSM**: v7.0+
+- **GitHub Pages**: 정적 사이트 호스팅
+- **GitHub Actions**: CI/CD 워크플로우 실행
 
 **라이선스:**
 - 모든 오픈소스 라이브러리는 MIT 또는 Apache 2.0 라이선스
@@ -447,8 +457,8 @@ jobs:
 
 **백업:**
 - **소스 코드**: GitHub (자동 백업)
-- **Docker 이미지**: Synology NAS 로컬 저장
-- **배포 롤백**: 이전 Docker 이미지로 즉시 전환 가능
+- **배포 이력**: gh-pages 브랜치의 커밋 히스토리
+- **배포 롤백**: 이전 GitHub Actions 워크플로우 재실행 또는 gh-pages 브랜치 revert
 
 **인시던트 대응:**
 - **우선순위**:
@@ -458,9 +468,9 @@ jobs:
   - P3 (낮음): 개선 사항, 마이너 버그
 
 **배포 롤백 계획:**
-1. 이전 Docker 이미지로 컨테이너 재시작
-2. Git에서 이전 커밋으로 revert
-3. 긴급 핫픽스 브랜치 생성 및 배포
+1. gh-pages 브랜치에서 이전 커밋으로 revert
+2. Git에서 main 브랜치를 이전 커밋으로 revert 후 재배포
+3. 긴급 핫픽스 브랜치 생성 및 배포 (GitHub Actions 자동 실행)
 
 ---
 
@@ -542,6 +552,13 @@ jobs:
 
 ### 변경 이력
 
+**v0.1.1 (2025-11-04)**
+- 배포 프로세스 변경: Docker + Synology NAS → GitHub Pages
+  - GitHub Actions 워크플로우 상세 정의
+  - 배포 롤백 전략 업데이트
+  - Docker 관련 의존성 제거
+  - 환경 제약사항 업데이트
+
 **v0.1.0 (2025-11-04)**
 - 초기 tech.md 문서 생성
 - 기술 스택 선정 및 근거 작성:
@@ -550,7 +567,7 @@ jobs:
   - Framer Motion (애니메이션)
   - React Router v6 (라우팅)
 - 개발 도구 및 테스트 전략 수립
-- 빌드 및 배포 프로세스 정의 (Docker + Synology NAS)
+- 초기 빌드 및 배포 프로세스 정의 (Docker + Synology NAS)
 - TRUST 5 원칙 기반 품질 정책 수립
 - 성능, 접근성, 보안 요구사항 작성
 - 운영 및 인시던트 대응 계획 수립
