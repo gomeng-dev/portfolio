@@ -128,7 +128,7 @@
 ### 제약사항 및 고려사항
 
 **기술적 제약:**
-- 배포 환경: Synology NAS + Docker (이미 준비 완료)
+- 배포 환경: GitHub Pages (정적 사이트 호스팅)
 - 브라우저 지원: 최신 2개 버전 (Chrome, Firefox, Safari, Edge)
 - 모바일 우선: iOS Safari, Android Chrome 필수 지원
 
@@ -171,7 +171,7 @@
 - Home 페이지 기본 구조 및 스크롤리텔링 구현
 - About 페이지 기본 레이아웃
 - 반응형 디자인 적용
-- Synology NAS 배포
+- GitHub Pages 배포
 
 **Phase 2: Enhancement (v0.2.0) - 1주**
 - 애니메이션 고도화 (Framer Motion 패럴렉스)
@@ -195,6 +195,11 @@
 
 ### 변경 이력
 
+**v0.1.1 (2025-11-04)**
+- 배포 전략 변경: Synology NAS → GitHub Pages
+  - 사유: 정적 사이트 호스팅의 간편성, 무료 HTTPS, CI/CD 자동화 용이
+  - 영향: Docker 설정 불필요, GitHub Actions 워크플로우 활용
+
 **v0.1.0 (2025-11-04)**
 - 초기 product.md 문서 생성
 - 프로젝트 미션, 타겟 사용자, 문제 정의, 전략 수립
@@ -203,7 +208,7 @@
   - 채용 포트폴리오 목적 명확화
   - 스크롤리텔링/패럴렉스 전략 수립
   - Vite + React + Framer Motion 기술 스택 결정
-  - Synology NAS + Docker 배포 환경 확정
+  - 초기 배포 환경: Synology NAS + Docker
 
 ---
 

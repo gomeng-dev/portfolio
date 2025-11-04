@@ -1,0 +1,11 @@
+/* @CODE:SCROLLY-001-07: 스크롤 진행률 바 스타일 */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  z-index: 1000;
+  will-change: width;
+  transition: width 0.1s ease-out;
+}

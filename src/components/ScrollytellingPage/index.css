@@ -1,0 +1,27 @@
+/* @CODE:SCROLLY-001-01: 스크롤텔링 페이지 스타일 */
+.scrollytelling-page {
+  position: relative;
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  min-height: 100vh;
+}
+
+/* 스크롤 진행률 바 */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  z-index: 1000;
+  will-change: width;
+}
+
+/* 섹션 로딩 상태 */
+.section-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: #ccc;
+  font-size: 1.2rem;
+}
