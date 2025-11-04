@@ -1,15 +1,23 @@
 # 인수 기준: 포트폴리오 통합 스크롤텔링 페이지
 <!-- @ACCEPTANCE:SCROLLY-001 -->
 
-**관련 SPEC**: @SPEC:SCROLLY-001
+**관련 SPEC**: @SPEC:SCROLLY-001 v0.0.2
 **작성일**: 2025-11-04
+**업데이트**: 2025-11-04
 **작성자**: spec-builder
 
 ---
 
 ## 개요
 
-이 문서는 **@SPEC:SCROLLY-001 (포트폴리오 통합 스크롤텔링 페이지 구현)**의 인수 기준(Acceptance Criteria)을 정의합니다. 모든 기준은 **Given-When-Then** 형식의 BDD(Behavior-Driven Development) 시나리오로 작성됩니다.
+이 문서는 **@SPEC:SCROLLY-001 v0.0.2 (포트폴리오 통합 스크롤텔링 페이지 구현)**의 인수 기준(Acceptance Criteria)을 정의합니다. 모든 기준은 **Given-When-Then** 형식의 BDD(Behavior-Driven Development) 시나리오로 작성됩니다.
+
+**v0.0.2 업데이트 반영사항**:
+- 오각형 스킬 차트 렌더링 및 애니메이션 검증 시나리오 추가
+- About Me 섹션 (3가지 핵심 가치) 검증 시나리오 추가
+- 픽셀트라이브 경력 데이터 검증 시나리오 추가
+- Hero 섹션 프로필 사진, 해시태그, 연락처 버튼 검증 시나리오 추가
+- Impact Showcase 3개 프로젝트 검증 시나리오 추가
 
 ---
 
@@ -23,7 +31,11 @@
 
 **Then**:
 - Hero 섹션이 3초 이내에 표시되어야 한다 (LCP < 3s)
-- "시스템 기획자 정영훈" 타이틀이 Fade-in 애니메이션으로 등장해야 한다
+- 메인 카피 "출시 경험과 라이브 운영을 겸비한 AI 활용 시스템 기획자"가 Fade-in 애니메이션으로 등장해야 한다
+- 이름 "정영훈"이 표시되어야 한다
+- 프로필 사진이 표시되어야 한다
+- 8개 해시태그가 표시되어야 한다 (#출시경험, #라이브운영, #AI활용, #프로그래밍, #시스템기획, #자동화, #데이터기반, #PM)
+- 3개 연락처 버튼(이메일, GitHub, LinkedIn)이 표시되어야 한다
 - 타이핑 애니메이션(Type.js)이 실행되어야 한다
 - 배경 파티클 애니메이션이 작동해야 한다
 - CTA 버튼 "스크롤하여 여정을 탐험하세요"가 표시되어야 한다
@@ -38,17 +50,34 @@ describe('Hero 섹션 초기 로드', () => {
     render(<ScrollytellingPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/시스템 기획자 정영훈/i)).toBeInTheDocument();
+      expect(screen.getByText(/출시 경험과 라이브 운영을 겸비한 AI 활용 시스템 기획자/i)).toBeInTheDocument();
     }, { timeout: 3000 });
 
     const loadTime = performance.now() - startTime;
     expect(loadTime).toBeLessThan(3000);
   });
 
-  it('타이틀이 Fade-in 애니메이션으로 등장한다', () => {
+  it('메인 카피가 Fade-in 애니메이션으로 등장한다', () => {
     render(<ScrollytellingPage />);
-    const title = screen.getByText(/시스템 기획자 정영훈/i);
-    expect(title).toHaveStyle({ opacity: 1 }); // 애니메이션 완료 후
+    const mainCopy = screen.getByText(/출시 경험과 라이브 운영을 겸비한 AI 활용 시스템 기획자/i);
+    expect(mainCopy).toHaveStyle({ opacity: 1 }); // 애니메이션 완료 후
+  });
+
+  it('프로필 사진이 표시된다', () => {
+    render(<ScrollytellingPage />);
+    expect(screen.getByAltText(/정영훈 프로필 사진/i)).toBeInTheDocument();
+  });
+
+  it('8개 해시태그가 표시된다', () => {
+    render(<ScrollytellingPage />);
+    expect(screen.getAllByText(/#/i).length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('3개 연락처 버튼이 표시된다', () => {
+    render(<ScrollytellingPage />);
+    expect(screen.getByRole('link', { name: /이메일/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /GitHub/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /LinkedIn/i })).toBeInTheDocument();
   });
 
   it('CTA 버튼이 표시된다', () => {
@@ -120,7 +149,243 @@ describe('스크롤 기반 애니메이션', () => {
 
 ---
 
-### 시나리오 3: Impact Showcase 카드 호버 인터랙션
+### 시나리오 2-1: About Me 섹션 3가지 핵심 가치 표시
+
+**Given**: 사용자가 Hero 섹션을 지나 About Me 섹션에 도달했다
+
+**When**: About Me 섹션이 뷰포트에 진입한다
+
+**Then**:
+- 섹션 타이틀 "저는 이런 사람입니다"가 표시되어야 한다
+- 3개 핵심 가치 카드가 순차적으로 등장해야 한다 (Stagger 효과, 0.3초 간격)
+- 각 카드는 다음 내용을 포함해야 한다:
+  1. "효율성을 중시합니다" (3개 세부 항목)
+  2. "유연함을 추구합니다" (2개 세부 항목)
+  3. "머리는 차갑게, 가슴은 뜨겁게" (2개 세부 항목)
+- 각 카드 번호가 애니메이션으로 등장해야 한다 (Scale 0.5 → 1)
+- 세부 항목이 좌측에서 슬라이드 인으로 등장해야 한다
+
+**검증 방법**:
+```javascript
+// Vitest 테스트 코드
+describe('About Me 섹션', () => {
+  it('섹션 타이틀이 렌더링된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 1000 } });
+    expect(screen.getByText(/저는 이런 사람입니다/i)).toBeInTheDocument();
+  });
+
+  it('3개 핵심 가치 카드가 렌더링된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 1000 } });
+
+    expect(screen.getByText(/효율성을 중시합니다/i)).toBeInTheDocument();
+    expect(screen.getByText(/유연함을 추구합니다/i)).toBeInTheDocument();
+    expect(screen.getByText(/머리는 차갑게, 가슴은 뜨겁게/i)).toBeInTheDocument();
+  });
+
+  it('각 카드에 세부 항목이 표시된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 1000 } });
+
+    expect(screen.getByText(/프로젝트의 방향성과 성격을 이해하는 것을 기본이라 생각합니다/i)).toBeInTheDocument();
+    expect(screen.getByText(/다양한 변수에 대응할 수 있게 확장성을 고려한 기획을 합니다/i)).toBeInTheDocument();
+    expect(screen.getByText(/열정과 현실성의 균형을 유지하며 실행 가능한 선을 추구합니다/i)).toBeInTheDocument();
+  });
+
+  it('카드가 Stagger 효과로 순차 등장한다', async () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 1000 } });
+
+    const cards = screen.getAllByTestId('value-card');
+    expect(cards).toHaveLength(3);
+
+    // 첫 번째 카드가 먼저 등장
+    await waitFor(() => {
+      expect(cards[0]).toHaveStyle({ opacity: 1 });
+    });
+
+    // 두 번째 카드가 0.3초 후 등장
+    await waitFor(() => {
+      expect(cards[1]).toHaveStyle({ opacity: 1 });
+    }, { timeout: 350 });
+
+    // 세 번째 카드가 0.6초 후 등장
+    await waitFor(() => {
+      expect(cards[2]).toHaveStyle({ opacity: 1 });
+    }, { timeout: 650 });
+  });
+});
+```
+
+**수동 검증**:
+- About Me 섹션으로 스크롤하며 카드 순차 등장 확인
+- 번호 애니메이션 (Scale) 육안 확인
+- 세부 항목 슬라이드 인 애니메이션 확인
+
+---
+
+### 시나리오 2-2: Skills 섹션 오각형 차트 렌더링
+
+**Given**: 사용자가 About Me 섹션을 지나 Skills 섹션에 도달했다
+
+**When**: Skills 섹션이 뷰포트에 진입한다
+
+**Then**:
+- "핵심 역량" 헤더가 표시되어야 한다
+- 오각형 스킬 차트(Recharts Radar Chart)가 렌더링되어야 한다
+- 5개 축이 표시되어야 한다:
+  - 기획력: 10/10
+  - 커뮤니케이션: 9/10
+  - 프로그래밍: 6/10
+  - 자동화: 10/10
+  - 팀운영: 8/10
+- 차트가 1.5초 애니메이션으로 그려져야 한다
+- 차트 크기가 반응형으로 조정되어야 한다 (ResponsiveContainer)
+- 차트 색상이 테마 색상(#c770f0)을 사용해야 한다
+
+**검증 방법**:
+```javascript
+// Vitest 테스트 코드
+describe('오각형 스킬 차트', () => {
+  it('차트가 렌더링된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 1500 } });
+
+    expect(screen.getByText(/핵심 역량/i)).toBeInTheDocument();
+    expect(document.querySelector('.recharts-wrapper')).toBeInTheDocument();
+  });
+
+  it('5개 스킬 축이 표시된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 1500 } });
+
+    expect(screen.getByText(/기획력/i)).toBeInTheDocument();
+    expect(screen.getByText(/커뮤니케이션/i)).toBeInTheDocument();
+    expect(screen.getByText(/프로그래밍/i)).toBeInTheDocument();
+    expect(screen.getByText(/자동화/i)).toBeInTheDocument();
+    expect(screen.getByText(/팀운영/i)).toBeInTheDocument();
+  });
+
+  it('차트가 애니메이션으로 등장한다', async () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 1500 } });
+
+    const chart = document.querySelector('.recharts-radar');
+
+    await waitFor(() => {
+      expect(chart).toHaveStyle({ opacity: 1 });
+    }, { timeout: 1600 });
+  });
+
+  it('차트 ARIA 레이블이 설정된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 1500 } });
+
+    const chart = document.querySelector('.recharts-radar');
+    expect(chart).toHaveAttribute('aria-label', expect.stringContaining('핵심 역량 오각형 차트'));
+  });
+});
+```
+
+**수동 검증**:
+- Skills 섹션으로 스크롤하며 차트 애니메이션 확인
+- 모바일/데스크톱에서 반응형 크기 조정 확인
+- 색상 테마(#c770f0) 적용 확인
+
+---
+
+### 시나리오 3: Impact Showcase 3개 프로젝트 표시
+
+**Given**: 사용자가 Skills 섹션을 지나 Impact Showcase 섹션에 도달했다
+
+**When**: Impact Showcase 섹션이 뷰포트에 진입한다
+
+**Then**:
+- 섹션 타이틀 "최근 2년 성과 (2024-2025)"가 표시되어야 한다
+- 3개 프로젝트 카드가 순차적으로 등장해야 한다 (Stagger 효과, 0.2초 간격)
+- 각 카드는 다음 정보를 포함해야 한다:
+  - **킹갓캐슬** (2022.05 - 2024.11)
+    - 누적 다운로드 수
+    - 시스템 UI/UX 기획
+    - 프리미엄 시즌 패스 BM
+    - 플레이스토어 링크
+  - **좀비고등학교** (2024.11 - 현재)
+    - 11주년 BM 런칭
+    - 모드 기획
+    - 애자일 프로세스 도입
+    - 플레이스토어 링크
+  - **가디스오더** (2025.09 - 2025.11)
+    - 이벤트 시스템 기획
+    - 데이터 관리 툴 개발
+    - 시스템 설계 문서 작성
+    - 링크 없음
+
+**검증 방법**:
+```javascript
+// Vitest 테스트 코드
+describe('Impact Showcase 3개 프로젝트', () => {
+  it('3개 프로젝트 카드가 렌더링된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 2000 } });
+
+    expect(screen.getByText(/킹갓캐슬/i)).toBeInTheDocument();
+    expect(screen.getByText(/좀비고등학교/i)).toBeInTheDocument();
+    expect(screen.getByText(/가디스오더/i)).toBeInTheDocument();
+  });
+
+  it('가디스오더 성과가 표시된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 2000 } });
+
+    expect(screen.getByText(/이벤트 시스템 기획 및 설계/i)).toBeInTheDocument();
+    expect(screen.getByText(/데이터 관리 툴 개발/i)).toBeInTheDocument();
+    expect(screen.getByText(/시스템 설계 문서 작성/i)).toBeInTheDocument();
+  });
+
+  it('플레이스토어 링크가 2개만 표시된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 2000 } });
+
+    const links = screen.getAllByRole('link', { name: /플레이스토어/i });
+    expect(links).toHaveLength(2);
+    expect(links[0]).toHaveAttribute('target', '_blank');
+    expect(links[1]).toHaveAttribute('target', '_blank');
+  });
+
+  it('카드가 Stagger 효과로 순차 등장한다', async () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 2000 } });
+
+    const cards = screen.getAllByTestId('project-card');
+    expect(cards).toHaveLength(3);
+
+    // 첫 번째 카드 (킹갓캐슬)
+    await waitFor(() => {
+      expect(cards[0]).toHaveStyle({ opacity: 1 });
+    });
+
+    // 두 번째 카드 (좀비고등학교) - 0.2초 후
+    await waitFor(() => {
+      expect(cards[1]).toHaveStyle({ opacity: 1 });
+    }, { timeout: 250 });
+
+    // 세 번째 카드 (가디스오더) - 0.4초 후
+    await waitFor(() => {
+      expect(cards[2]).toHaveStyle({ opacity: 1 });
+    }, { timeout: 450 });
+  });
+});
+```
+
+**수동 검증**:
+- Impact Showcase 섹션으로 스크롤하며 카드 순차 등장 확인
+- 3개 프로젝트 정보 확인 (킹갓캐슬, 좀비고등학교, 가디스오더)
+- 가디스오더 카드에 플레이스토어 링크 없음 확인
+
+---
+
+### 시나리오 3-1: Impact Showcase 카드 호버 인터랙션
 
 **Given**: 사용자가 Impact Showcase 섹션을 보고 있다
 
@@ -212,7 +477,7 @@ describe('Skills 섹션 Sticky Header', () => {
 
 ---
 
-### 시나리오 5: Career Timeline 수평 스크롤 작동 (데스크톱)
+### 시나리오 5: Career Timeline 6개 회사 표시 및 수평 스크롤 (데스크톱)
 
 **Given**: 사용자가 데스크톱 브라우저에서 Career Timeline 섹션에 진입했다
 
@@ -220,8 +485,15 @@ describe('Skills 섹션 Sticky Header', () => {
 
 **Then**:
 - 세로 스크롤이 수평 스크롤로 변환되어야 한다 (GSAP ScrollTrigger)
-- 경력 카드 5개가 좌측에서 우측으로 이동해야 한다 (2015 → 2025 순서)
-- 타임라인 인디케이터(상단 연도 라인)가 표시되어야 한다
+- 경력 카드 6개가 좌측에서 우측으로 이동해야 한다 (역순: 픽셀트라이브 → 어썸피스 → 올엠 → 한빛소프트 → 코아소프트 → 디브데버)
+- 타임라인 인디케이터(상단 연도 라인)가 표시되어야 한다 (2015 → 2025)
+- **픽셀트라이브 카드**가 최신 회사로 첫 번째에 표시되어야 한다:
+  - 회사명: (주) 픽셀트라이브
+  - 기간: 2025.09-2025.11
+  - 직책: 시스템기획 파트
+  - 프로젝트: 가디스오더 (Gardis Order)
+  - 담당 업무: 이벤트 시스템 기획 및 설계, 데이터 관리 툴 개발, 시스템 설계 문서 작성
+  - 해시태그: #시스템기획, #이벤트시스템, #데이터관리, #툴개발
 - 섹션을 벗어나면 다시 세로 스크롤로 돌아와야 한다
 
 **검증 방법**:
@@ -231,7 +503,7 @@ describe('Career Timeline 수평 스크롤', () => {
   it('섹션 진입 시 GSAP ScrollTrigger가 활성화된다', async () => {
     render(<ScrollytellingPage />);
 
-    fireEvent.scroll(window, { target: { scrollY: 2000 } });
+    fireEvent.scroll(window, { target: { scrollY: 2500 } });
 
     await waitFor(() => {
       const scrollTriggers = ScrollTrigger.getAll();
@@ -239,13 +511,15 @@ describe('Career Timeline 수평 스크롤', () => {
     });
   });
 
-  it('경력 카드 5개가 렌더링된다', () => {
+  it('경력 카드 6개가 렌더링된다', () => {
     render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 2500 } });
 
     const careerCards = screen.getAllByTestId('career-card');
-    expect(careerCards).toHaveLength(5);
+    expect(careerCards).toHaveLength(6);
 
-    // 회사명 검증
+    // 6개 회사명 검증
+    expect(screen.getByText(/픽셀트라이브/i)).toBeInTheDocument();
     expect(screen.getByText(/어썸피스/i)).toBeInTheDocument();
     expect(screen.getByText(/올엠/i)).toBeInTheDocument();
     expect(screen.getByText(/한빛소프트/i)).toBeInTheDocument();
@@ -253,8 +527,34 @@ describe('Career Timeline 수평 스크롤', () => {
     expect(screen.getByText(/디브데버 코퍼레이션/i)).toBeInTheDocument();
   });
 
+  it('픽셀트라이브 경력 상세 정보가 표시된다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 2500 } });
+
+    expect(screen.getByText(/시스템기획 파트/i)).toBeInTheDocument();
+    expect(screen.getByText(/가디스오더/i)).toBeInTheDocument();
+    expect(screen.getByText(/이벤트 시스템 기획 및 설계/i)).toBeInTheDocument();
+    expect(screen.getByText(/#시스템기획/i)).toBeInTheDocument();
+    expect(screen.getByText(/#이벤트시스템/i)).toBeInTheDocument();
+    expect(screen.getByText(/#데이터관리/i)).toBeInTheDocument();
+    expect(screen.getByText(/#툴개발/i)).toBeInTheDocument();
+  });
+
+  it('픽셀트라이브 카드가 첫 번째에 위치한다', () => {
+    render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 2500 } });
+
+    const careerCards = screen.getAllByTestId('career-card');
+    const firstCard = careerCards[0];
+
+    expect(firstCard).toHaveTextContent(/픽셀트라이브/i);
+    expect(firstCard).toHaveTextContent(/2025.09-2025.11/i);
+  });
+
   it('타임라인 인디케이터가 표시된다', () => {
     render(<ScrollytellingPage />);
+    fireEvent.scroll(window, { target: { scrollY: 2500 } });
+
     expect(screen.getByText(/2015/i)).toBeInTheDocument();
     expect(screen.getByText(/2025/i)).toBeInTheDocument();
   });
@@ -719,6 +1019,6 @@ npx webpack-bundle-analyzer build/static/js/*.js
 
 ---
 
-**문서 상태**: ✅ Draft 완료
-**관련 문서**: @SPEC:SCROLLY-001, plan.md
+**문서 상태**: ✅ Draft v0.0.2 완료
+**관련 문서**: @SPEC:SCROLLY-001 v0.0.2, plan.md v0.0.2
 **검토 필요**: 프로젝트 오너 (Gomeng)
